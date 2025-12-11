@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autolympho - Lymph Node Counter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #e4e4e7;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #71717a;
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(39, 39, 42, 0.8);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(63, 63, 70, 0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        .section-title {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #a1a1aa;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 100px;
+            background: rgba(24, 24, 27, 0.8);
+            border: 1px solid #3f3f46;
+            border-radius: 10px;
+            padding: 14px;
+            color: #e4e4e7;
+            font-size: 0.95rem;
+            resize: vertical;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15);
+        }
+
+        textarea::placeholder {
+            color: #52525b;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .ln-table {
+            width: 100%;
+        }
+
+        .ln-header {
+            display: grid;
+            grid-template-columns: 1fr 100px 100px 40px;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #3f3f46;
+            margin-bottom: 8px;
+        }
+
+        .ln-header span {
+            font-size: 0.8rem;
+            color: #71717a;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .ln-row {
+            display: grid;
+            grid-template-columns: 1fr 100px 100px 40px;
+            gap: 12px;
+            padding: 8px 0;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .ln-row input {
+            background: rgba(24, 24, 27, 0.8);
+            border: 1px solid #3f3f46;
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: #e4e4e7;
+            font-size: 0.9rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .ln-row input:focus {
+            outline: none;
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15);
+        }
+
+        .ln-row input[type="number"] {
+            text-align: center;
+        }
+
+        .ln-row input[type="number"]::-webkit-inner-spin-button,
+        .ln-row input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .ln-row input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        .ln-name {
+            font-weight: 500;
+        }
+
+        .add-row input::placeholder {
+            color: #52525b;
+            font-style: italic;
+        }
+
+        .add-row {
+            background: rgba(96, 165, 250, 0.05);
+            margin: 0 -12px;
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        #manualRows .ln-row {
+            border-left: 3px solid #60a5fa;
+            padding-left: 9px;
+            margin-left: -12px;
+        }
+
+        #manualRows .ln-name {
+            background: rgba(96, 165, 250, 0.1);
+            border-color: rgba(96, 165, 250, 0.3);
+        }
+
+        .delete-btn {
+            background: transparent;
+            border: none;
+            color: #71717a;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .delete-btn:hover {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .result-box {
+            background: rgba(24, 24, 27, 0.9);
+            border: 1px solid #3f3f46;
+            border-radius: 10px;
+            padding: 16px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        .copied-toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #10b981;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 500;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .copied-toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .api-key-section {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .api-key-section input {
+            flex: 1;
+            background: rgba(24, 24, 27, 0.8);
+            border: 1px solid #3f3f46;
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: #e4e4e7;
+            font-size: 0.9rem;
+        }
+
+        .api-key-section input:focus {
+            outline: none;
+            border-color: #60a5fa;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #52525b;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .divider {
+            height: 1px;
+            background: #3f3f46;
+            margin: 12px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Autolympho</h1>
+        <p class="subtitle">Lymph Node Counter for Pathologists</p>
+
+        <!-- API Key Section -->
+        <div class="card">
+            <div class="section-title">OpenAI API Key</div>
+            <div class="api-key-section">
+                <input type="password" id="apiKey" placeholder="sk-..." />
+                <button class="btn btn-primary" onclick="saveApiKey()">Save</button>
+            </div>
+        </div>
+
+        <!-- Input Section -->
+        <div class="card">
+            <div class="section-title">Input Text</div>
+            <textarea id="inputText" placeholder="림프절 정보가 담긴 텍스트를 입력하세요...&#10;예: 4. 캔에 담긴 &quot;LN#1, #3, #4sb, #4d, #5, #6, #7, #8a, #9, #11d, #12a&quot;라고 표기되어 온 신선상태의 연부조직임."></textarea>
+            <div class="btn-row">
+                <button class="btn btn-primary" id="analyzeBtn" onclick="analyzeText()">
+                    <span id="analyzeBtnText">Analyze</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Lymph Node Table Section -->
+        <div class="card" id="tableSection">
+            <div class="section-title">Lymph Nodes</div>
+            <div class="ln-table">
+                <div class="ln-header">
+                    <span>Name</span>
+                    <span style="text-align:center">Positive</span>
+                    <span style="text-align:center">Total</span>
+                    <span></span>
+                </div>
+
+                <!-- Manual Rows Container (user-added rows above divider) -->
+                <div id="manualRows"></div>
+
+                <!-- Add Row Input (직접 추가) - always at bottom of manual section -->
+                <div class="ln-row add-row">
+                    <input type="text" id="addNewName" placeholder="직접 추가"
+                           oninput="handleAddNewInput(event)"
+                           onkeydown="handleAddNewKeydown(event)" />
+                    <input type="number" id="addNewPositive" min="0"
+                           onkeydown="handleAddNewNumberKeydown(event)"
+                           disabled style="opacity: 0.3" placeholder="0" />
+                    <input type="number" id="addNewTotal" min="0"
+                           onkeydown="handleAddNewNumberKeydown(event)"
+                           disabled style="opacity: 0.3" placeholder="0" />
+                    <div style="width: 40px;"></div>
+                </div>
+
+                <div class="divider"></div>
+
+                <!-- API Rows Container (from analysis, below divider) -->
+                <div id="apiRows">
+                    <div class="empty-state" id="emptyState">
+                        분석 버튼을 눌러 림프절을 추출하거나,<br>위에서 직접 추가하세요.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Generate Section -->
+        <div class="card">
+            <div class="btn-row" style="margin-top: 0;">
+                <button class="btn btn-success" onclick="generateResult()">Generate & Copy</button>
+            </div>
+            <div id="resultSection" class="hidden" style="margin-top: 20px;">
+                <div class="section-title">Result</div>
+                <div class="result-box" id="resultBox"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="copied-toast" id="toast">✓ Copied to clipboard!</div>
+
+    <script>
+        let manualNodes = [];  // Manually added rows (above divider)
+        let apiNodes = [];     // API-extracted rows (below divider)
+        let currentInputText = '';  // Store input for logging
+
+        // Load API key from localStorage
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedKey = localStorage.getItem('openai_api_key');
+            if (savedKey) {
+                document.getElementById('apiKey').value = savedKey;
+            }
+        });
+
+        // Logging functions
+        function saveLog(input, output) {
+            const logs = JSON.parse(localStorage.getItem('autolympho_logs') || '[]');
+            logs.push({
+                timestamp: new Date().toISOString(),
+                input: input,
+                output: output
+            });
+            localStorage.setItem('autolympho_logs', JSON.stringify(logs));
+            console.log('Log saved:', { input, output });
+        }
+
+        function getLogs() {
+            return JSON.parse(localStorage.getItem('autolympho_logs') || '[]');
+        }
+
+        function clearLogs() {
+            localStorage.removeItem('autolympho_logs');
+            console.log('Logs cleared');
+        }
+
+        function exportLogs() {
+            const logs = getLogs();
+            const blob = new Blob([JSON.stringify(logs, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `autolympho_logs_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function saveApiKey() {
+            const key = document.getElementById('apiKey').value.trim();
+            if (key) {
+                localStorage.setItem('openai_api_key', key);
+                showToast('API Key saved!');
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        async function analyzeText() {
+            const apiKey = document.getElementById('apiKey').value.trim();
+            const inputText = document.getElementById('inputText').value.trim();
+
+            if (!apiKey) {
+                alert('Please enter your OpenAI API key first.');
+                return;
+            }
+
+            if (!inputText) {
+                alert('Please enter text to analyze.');
+                return;
+            }
+
+            // Store input for logging
+            currentInputText = inputText;
+
+            const btn = document.getElementById('analyzeBtn');
+            const btnText = document.getElementById('analyzeBtnText');
+            btn.disabled = true;
+            btnText.innerHTML = '<span class="loading"></span> Analyzing...';
+
+            try {
+                const response = await fetch('https://api.openai.com/v1/responses', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: 'gpt-5.1-2025-11-13',
+                        input: [
+                            {
+                                role: 'system',
+                                content: `You are a medical text parser. Extract lymph node names from pathology text.
+
+RULES:
+1. Do NOT correct any typos or spelling errors in the text itself.
+2. NORMALIZE FORMAT: When you see "LN#1, #3, #4sb" pattern, the standalone "#N" or "#Na" (where N is number and a is optional letter suffix) should be converted to "LN#N" or "LN#Na". This is format normalization, not typo correction.
+3. For other naming conventions (like "Rt. level #1"), keep them exactly as written.
+
+Example 1:
+Input: 4. 캔에 담긴 "LN#1, #3, #4sb, #4d, #5, #6, #7, #8a, #9, #11d, #12a"라고 표기되어 온 신선상태의 연부조직임.
+Output: ["LN#1", "LN#3", "LN#4sb", "LN#4d", "LN#5", "LN#6", "LN#7", "LN#8a", "LN#9", "LN#11d", "LN#12a"]
+(Note: #3 became LN#3, #4sb became LN#4sb, etc.)
+
+Example 2:
+Input: 2. "Rt. non-sentinel LN #4, Rt. level #1, Rt. level #2"라고 표기되어 온 신선상태의 절제된 연부조직임.
+Output: ["Rt. non-sentinel LN #4", "Rt. level #1", "Rt. level #2"]
+(Note: These have their own naming convention, so kept as-is)`
+                            },
+                            {
+                                role: 'user',
+                                content: inputText
+                            }
+                        ],
+                        reasoning: { effort: 'low' },
+                        text: { format: { type: 'json_schema', name: 'lymph_nodes', strict: true, schema: {
+                            type: 'object',
+                            properties: {
+                                lymph_nodes: {
+                                    type: 'array',
+                                    items: { type: 'string' },
+                                    description: 'List of lymph node names extracted from the input text'
+                                }
+                            },
+                            required: ['lymph_nodes'],
+                            additionalProperties: false
+                        }}}
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    throw new Error(data.error.message);
+                }
+
+                const outputText = data.output.find(o => o.type === 'message')?.content.find(c => c.type === 'output_text')?.text;
+                const parsed = JSON.parse(outputText);
+                const names = parsed.lymph_nodes;
+
+                // Add to apiNodes array
+                names.forEach(name => {
+                    if (!apiNodes.find(ln => ln.name === name)) {
+                        apiNodes.push({ name, positive: '', total: '' });
+                    }
+                });
+
+                renderApiRows();
+
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btnText.textContent = 'Analyze';
+            }
+        }
+
+        function handleAddNewInput(event) {
+            const nameInput = document.getElementById('addNewName');
+            const positiveInput = document.getElementById('addNewPositive');
+            const totalInput = document.getElementById('addNewTotal');
+            const name = nameInput.value;
+
+            if (name.length > 0) {
+                // Enable number inputs when name is typed
+                positiveInput.disabled = false;
+                positiveInput.style.opacity = '1';
+                totalInput.disabled = false;
+                totalInput.style.opacity = '1';
+            } else {
+                // Disable number inputs when name is empty
+                positiveInput.disabled = true;
+                positiveInput.style.opacity = '0.3';
+                positiveInput.value = '';
+                totalInput.disabled = true;
+                totalInput.style.opacity = '0.3';
+                totalInput.value = '';
+            }
+        }
+
+        function handleAddNewKeydown(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                const positiveInput = document.getElementById('addNewPositive');
+                if (!positiveInput.disabled) {
+                    positiveInput.focus();
+                }
+            }
+        }
+
+        function handleAddNewNumberKeydown(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                confirmAddRow();
+            }
+        }
+
+        function confirmAddRow() {
+            const nameInput = document.getElementById('addNewName');
+            const positiveInput = document.getElementById('addNewPositive');
+            const totalInput = document.getElementById('addNewTotal');
+
+            const name = nameInput.value.trim();
+            if (name) {
+                // Add confirmed row to manualNodes
+                manualNodes.push({
+                    name: name,
+                    positive: positiveInput.value || '',
+                    total: totalInput.value || ''
+                });
+
+                // Clear inputs
+                nameInput.value = '';
+                positiveInput.value = '';
+                positiveInput.disabled = true;
+                positiveInput.style.opacity = '0.3';
+                totalInput.value = '';
+                totalInput.disabled = true;
+                totalInput.style.opacity = '0.3';
+
+                // Render and focus back to name input
+                renderManualRows();
+                nameInput.focus();
+            }
+        }
+
+        function renderManualRows() {
+            const container = document.getElementById('manualRows');
+            const emptyState = document.getElementById('emptyState');
+
+            // Hide empty state if manual rows exist
+            if (manualNodes.length > 0) {
+                emptyState.classList.add('hidden');
+            } else if (apiNodes.length === 0) {
+                emptyState.classList.remove('hidden');
+            }
+
+            container.innerHTML = manualNodes.map((ln, index) => `
+                <div class="ln-row" data-type="manual" data-index="${index}">
+                    <input type="text" class="ln-name" value="${escapeHtml(ln.name)}"
+                           oninput="updateManualName(${index}, this.value)" tabindex="-1" readonly />
+                    <input type="number" min="0" value="${ln.positive}"
+                           oninput="updateManualPositive(${index}, this.value)"
+                           placeholder="0" />
+                    <input type="number" min="0" value="${ln.total}"
+                           oninput="updateManualTotal(${index}, this.value)"
+                           placeholder="0" />
+                    <button class="delete-btn" onclick="deleteManualRow(${index})" title="Delete" tabindex="-1">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 6L6 18M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderApiRows() {
+            const container = document.getElementById('apiRows');
+            const emptyState = document.getElementById('emptyState');
+
+            // Show empty state only if both arrays are empty
+            if (apiNodes.length === 0 && manualNodes.length === 0) {
+                emptyState.classList.remove('hidden');
+                container.innerHTML = '';
+                container.appendChild(emptyState);
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            if (apiNodes.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = apiNodes.map((ln, index) => `
+                <div class="ln-row" data-type="api" data-index="${index}">
+                    <input type="text" class="ln-name" value="${escapeHtml(ln.name)}"
+                           oninput="updateApiName(${index}, this.value)" tabindex="-1" readonly />
+                    <input type="number" min="0" value="${ln.positive}"
+                           oninput="updateApiPositive(${index}, this.value)"
+                           placeholder="0" />
+                    <input type="number" min="0" value="${ln.total}"
+                           oninput="updateApiTotal(${index}, this.value)"
+                           placeholder="0" />
+                    <button class="delete-btn" onclick="deleteApiRow(${index})" title="Delete" tabindex="-1">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 6L6 18M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Manual nodes update functions
+        function updateManualName(index, value) {
+            manualNodes[index].name = value;
+        }
+        function updateManualPositive(index, value) {
+            manualNodes[index].positive = value;
+        }
+        function updateManualTotal(index, value) {
+            manualNodes[index].total = value;
+        }
+        function deleteManualRow(index) {
+            manualNodes.splice(index, 1);
+            renderManualRows();
+        }
+
+        // API nodes update functions
+        function updateApiName(index, value) {
+            apiNodes[index].name = value;
+        }
+        function updateApiPositive(index, value) {
+            apiNodes[index].positive = value;
+        }
+        function updateApiTotal(index, value) {
+            apiNodes[index].total = value;
+        }
+        function deleteApiRow(index) {
+            apiNodes.splice(index, 1);
+            renderApiRows();
+        }
+
+        function generateResult() {
+            // Auto-confirm any pending input in the add row
+            const nameInput = document.getElementById('addNewName');
+            if (nameInput.value.trim()) {
+                confirmAddRow();
+            }
+
+            // Debug: log both arrays
+            console.log('Manual nodes:', JSON.stringify(manualNodes));
+            console.log('API nodes:', JSON.stringify(apiNodes));
+
+            // Combine manual and API nodes
+            const allNodes = [...manualNodes, ...apiNodes];
+
+            if (allNodes.length === 0) {
+                alert('No lymph nodes to generate.');
+                return;
+            }
+
+            let totalPositive = 0;
+            let totalExamined = 0;
+            const details = [];
+
+            allNodes.forEach(ln => {
+                const pos = parseInt(ln.positive) || 0;
+                const tot = parseInt(ln.total) || 0;
+                totalPositive += pos;
+                totalExamined += tot;
+                details.push(`${ln.name}, ${pos}/${tot}`);
+            });
+
+            const result = `- Number of metastatic lymph nodes: ${totalPositive}
+- Number of examined lymph nodes: ${totalExamined}
+  (${details.join('; ')})`;
+
+            document.getElementById('resultBox').textContent = result;
+            document.getElementById('resultSection').classList.remove('hidden');
+
+            // Save log (input and final output)
+            if (currentInputText) {
+                saveLog(currentInputText, result);
+            }
+
+            // Copy to clipboard
+            navigator.clipboard.writeText(result).then(() => {
+                showToast('✓ Copied to clipboard!');
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+            });
+        }
+
+        // Initial render
+        renderManualRows();
+        renderApiRows();
+    </script>
+</body>
+</html>
